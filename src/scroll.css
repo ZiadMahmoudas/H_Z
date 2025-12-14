@@ -1,0 +1,14 @@
+ /* ===================================
+       🎯 HM_ZM Smooth Scroll Core CSS
+       =================================== */
+    html.hm_zm, html.hm_zm body {
+      height: auto;
+    }
+
+    html.hm_zm.hm_zm-smooth {
+      overflow: hidden;
+    }
+
+    html.hm_zm.hm_zm-smooth body {
+      overflow: hidden;
+    }

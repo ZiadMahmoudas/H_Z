@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HM_ZM Smooth Scroll</title>
+  
+  <style>
+   
+
+    /* ===================================
+       Demo Styles
+       =================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
+      background: #0a0a0a;
+    }
+
+    /* Container الرئيسي */
+    .wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .content {
+      will-change: transform;
+    }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: bold;
+      color: white;
+      position: relative;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    section:nth-child(1) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    section:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    section:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    section:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    section:nth-child(5) { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    section:nth-child(6) { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      margin-top: 1rem;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    /* Custom Scrollbar */
+    .scrollbar {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 12px;
+      height: 100vh;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 9999;
+      transition: opacity 0.3s ease;
+      cursor: pointer;
+    }
+
+    .scrollbar.show {
+      opacity: 1;
+    }
+
+    .scrollbar-thumb {
+      position: absolute;
+      right: 2px;
+      width: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      cursor: grab;
+    }
+
+    .scrollbar-thumb:active {
+      cursor: grabbing;
+      width: 10px;
+      right: 1px;
+    }
+
+    .scrollbar-thumb:hover {
+      width: 10px;
+      right: 1px;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    /* Info Panel */
+    .info {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      background: rgba(0, 0, 0, 0.9);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      font-size: 0.7rem;
+      font-family: 'Monaco', monospace;
+      z-index: 1000;
+      min-width: 280px;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.4rem 0;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: #4facfe;
+      font-weight: 600;
+    }
+
+    .info-value {
+      color: #43e97b;
+      font-weight: bold;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      width: 0%;
+      z-index: 10000;
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+    }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      z-index: 1001;
+      display: flex;
+      gap: 0.75rem;
+      flex-direction: column;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      color: #333;
+      min-width: 140px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Custom Scrollbar -->
+  <div class="scrollbar show" id="scrollbar">
+    <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn active" id="toggleSmooth">Smooth: ON</button>
+    <button class="btn" id="jumpToSection3">Jump §3</button>
+    <button class="btn" id="jumpToSection5">Jump §5</button>
+    <button class="btn" id="scrollToTop">To Top ⬆</button>
+    <button class="btn" id="scrollToBottom">To Bottom ⬇</button>
+  </div>
+
+  <div class="info">
+    <div class="info-row">
+      <span class="info-label">📊 Scroll:</span>
+      <span class="info-value" id="scrollValue">0px</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">🎯 Target:</span>
+      <span class="info-value" id="targetValue">0px</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">⚡ Velocity:</span>
+      <span class="info-value" id="velocityValue">0.00</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">📈 Progress:</span>
+      <span class="info-value" id="progressValue">0%</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">✅ Status:</span>
+      <span class="info-value" id="statusValue">Ready</span>
+    </div>
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <div class="wrapper">
+    <div class="content" id="content">
+      <section id="section1">
+        <div>
+          <div>🚀 HM_ZM Smooth</div>
+          <div class="subtitle">اسكرول بالعجلة! ⬇️</div>
+        </div>
+      </section>
+
+      <section id="section2">
+        <div>
+          <div>🎨 Section 2</div>
+          <div class="subtitle">امسك السكرول بار وحركه! 👆</div>
+        </div>
+      </section>
+
+      <section id="section3">
+        <div>
+          <div>💎 Section 3</div>
+          <div class="subtitle">تمام التمام! 🎯</div>
+        </div>
+      </section>
+
+      <section id="section4">
+        <div>
+          <div>⚡ Section 4</div>
+          <div class="subtitle">smooth زي الحرير 🔥</div>
+        </div>
+      </section>
+
+      <section id="section5">
+        <div>
+          <div>✅ Section 5</div>
+          <div class="subtitle">Perfect!</div>
+        </div>
+      </section>
+
+      <section id="section6">
+        <div>
+          <div>🎯 Section 6</div>
+          <div class="subtitle">وصلت للنهاية! 🏁</div>
+        </div>
+      </section>
+    </div>
+  </div>
+<script src="script.js"></script>
+  <script>
+
+    // Initialize HM_ZM
+    const hmzm = new HM_ZM({
+      lerp: 0.1,
+      smooth: true,
+      smoothWheel: true
+    });
+
+    // UI Updates
+    function updateUI() {
+      document.getElementById('scrollValue').textContent = Math.round(hmzm.scroll) + 'px';
+      document.getElementById('targetValue').textContent = Math.round(hmzm.targetScroll) + 'px';
+      document.getElementById('velocityValue').textContent = hmzm.velocity.toFixed(2);
+      document.getElementById('progressValue').textContent = Math.round(hmzm.progress * 100) + '%';
+      
+      const progress = hmzm.progress * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+
+      if (Math.abs(hmzm.velocity) > 0.1) {
+        document.getElementById('statusValue').textContent = 'Scrolling 🔄';
+        hmzm.html.classList.add('hm_zm-scrolling');
+      } else {
+        document.getElementById('statusValue').textContent = 'Idle 😴';
+        hmzm.html.classList.remove('hm_zm-scrolling');
+      }
+
+      requestAnimationFrame(updateUI);
+    }
+
+    updateUI();
+
+    // Button Controls
+    document.getElementById('toggleSmooth').addEventListener('click', function() {
+      hmzm.options.smooth = !hmzm.options.smooth;
+      
+      if (hmzm.options.smooth) {
+        hmzm.html.classList.add('hm_zm-smooth');
+        this.textContent = 'Smooth: ON';
+        this.classList.add('active');
+      } else {
+        hmzm.html.classList.remove('hm_zm-smooth');
+        this.textContent = 'Smooth: OFF';
+        this.classList.remove('active');
+      }
+    });
+
+    document.getElementById('jumpToSection3').addEventListener('click', () => {
+      hmzm.scrollTo('#section3');
+    });
+
+    document.getElementById('jumpToSection5').addEventListener('click', () => {
+      hmzm.scrollTo('#section5');
+    });
+
+    document.getElementById('scrollToTop').addEventListener('click', () => {
+      hmzm.scrollTo(0);
+    });
+
+    document.getElementById('scrollToBottom').addEventListener('click', () => {
+      hmzm.scrollTo(hmzm.limit);
+    });
+
+    // Keyboard Support
+    document.addEventListener('keydown', (e) => {
+      switch(e.key) {
+        case 'ArrowDown':
+        case 'PageDown':
+          e.preventDefault();
+          hmzm.targetScroll += window.innerHeight * 0.8;
+          hmzm.targetScroll = Math.min(hmzm.targetScroll, hmzm.limit);
+          hmzm.showScrollbar();
+          break;
+        case 'ArrowUp':
+        case 'PageUp':
+          e.preventDefault();
+          hmzm.targetScroll -= window.innerHeight * 0.8;
+          hmzm.targetScroll = Math.max(hmzm.targetScroll, 0);
+          hmzm.showScrollbar();
+          break;
+        case 'Home':
+          e.preventDefault();
+          hmzm.scrollTo(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          hmzm.scrollTo(hmzm.limit);
+          break;
+      }
+    });
+
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('✅ HM_ZM Ready!');
+    console.log('📦 Instance:', hmzm);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  </script>
+
+</body>
+</html>
