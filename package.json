@@ -1,6 +1,6 @@
 {
   "name": "ziko-scrolling",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "description": "this is smooth-scroll & scroll with elements",
   "keywords": [
     "scroll",
@@ -28,5 +28,8 @@
   "devDependencies": {
     "clean-css-cli": "^5.6.3",
     "terser": "^5.44.1"
+  },
+  "dependencies": {
+    "ziko-scrolling": "^1.0.1"
   }
 }

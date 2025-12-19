@@ -1,379 +1,432 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HM_ZM Smooth Scroll</title>
-  
-  <style>
-   
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HM_ZM - Natural Smooth Scroll</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    /* ===================================
-       Demo Styles
-       =================================== */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: white;
+        }
 
-    body {
-      font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
-      background: #0a0a0a;
-    }
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 50px;
+        }
 
-    /* Container الرئيسي */
-    .wrapper {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-    }
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            text-align: center;
+        }
 
-    .content {
-      will-change: transform;
-    }
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
 
-    section {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: bold;
-      color: white;
-      position: relative;
-      padding: 2rem;
-      text-align: center;
-    }
+        .hero p {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
 
-    section:nth-child(1) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-    section:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-    section:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-    section:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
-    section:nth-child(5) { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
-    section:nth-child(6) { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .cards-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
 
-    .subtitle {
-      font-size: clamp(1rem, 2.5vw, 1.5rem);
-      margin-top: 1rem;
-      opacity: 0.9;
-      font-weight: 400;
-    }
+        .card {
+            width: 450px;
+            height: 550px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            margin: 50px auto;
+            transition: transform 0.4s ease;
+        }
 
-    /* Custom Scrollbar */
-    .scrollbar {
-      position: fixed;
-      right: 0;
-      top: 0;
-      width: 12px;
-      height: 100vh;
-      background: rgba(255, 255, 255, 0.05);
-      z-index: 9999;
-      transition: opacity 0.3s ease;
-      cursor: pointer;
-    }
+        .card:hover {
+            transform: scale(1.05) rotateZ(2deg);
+        }
 
-    .scrollbar.show {
-      opacity: 1;
-    }
+        .card h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
 
-    .scrollbar-thumb {
-      position: absolute;
-      right: 2px;
-      width: 8px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 4px;
-      transition: all 0.2s ease;
-      cursor: grab;
-    }
+        .card p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
 
-    .scrollbar-thumb:active {
-      cursor: grabbing;
-      width: 10px;
-      right: 1px;
-    }
+        .card.blue {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
 
-    .scrollbar-thumb:hover {
-      width: 10px;
-      right: 1px;
-      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    }
+        .card.orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
 
-    /* Info Panel */
-    .info {
-      position: fixed;
-      bottom: 2rem;
-      left: 2rem;
-      background: rgba(0, 0, 0, 0.9);
-      color: white;
-      padding: 1.5rem;
-      border-radius: 16px;
-      font-size: 0.7rem;
-      font-family: 'Monaco', monospace;
-      z-index: 1000;
-      min-width: 280px;
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      pointer-events: none;
-    }
+        .pin-section {
+            height: 300vh;
+            position: relative;
+            background: #000;
+        }
 
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      margin: 0.4rem 0;
-      padding: 0.4rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
+        .pin-wrap {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
 
-    .info-row:last-child {
-      border-bottom: none;
-    }
+        .pin-card {
+            width: 500px;
+            height: 600px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            transform-style: preserve-3d;
+        }
 
-    .info-label {
-      color: #4facfe;
-      font-weight: 600;
-    }
+        .pin-card h2 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
 
-    .info-value {
-      color: #43e97b;
-      font-weight: bold;
-    }
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
 
-    /* Progress Bar */
-    .progress-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-      width: 0%;
-      z-index: 10000;
-      box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
-    }
+        .floating-box {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
 
-    /* Controls */
-    .controls {
-      position: fixed;
-      top: 2rem;
-      right: 2rem;
-      z-index: 1001;
-      display: flex;
-      gap: 0.75rem;
-      flex-direction: column;
-    }
+        .shape {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+        }
 
-    .btn {
-      padding: 0.75rem 1.5rem;
-      background: rgba(255, 255, 255, 0.95);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      color: #333;
-      min-width: 140px;
-    }
+        .circle {
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
 
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-    }
+        .square {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            border-radius: 20px;
+        }
 
-    .btn.active {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-  </style>
-  <link rel="stylesheet" href="style.css">
+        .gallery {
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            padding: 100px;
+            min-height: 100vh;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.15) rotateZ(5deg);
+        }
+
+        .final {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            text-align: center;
+        }
+
+        .final h1 {
+            font-size: 4rem;
+        }
+        
+        /* 🔥 Scrollbar طبيعي */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
 </head>
 <body>
-
-  <div class="progress-bar" id="progressBar"></div>
-
-  <!-- Custom Scrollbar -->
-  <div class="scrollbar show" id="scrollbar">
-    <div class="scrollbar-thumb" id="scrollbarThumb"></div>
-  </div>
-
-  <div class="controls">
-    <button class="btn active" id="toggleSmooth">Smooth: ON</button>
-    <button class="btn" id="jumpToSection3">Jump §3</button>
-    <button class="btn" id="jumpToSection5">Jump §5</button>
-    <button class="btn" id="scrollToTop">To Top ⬆</button>
-    <button class="btn" id="scrollToBottom">To Bottom ⬇</button>
-  </div>
-
-  <div class="info">
-    <div class="info-row">
-      <span class="info-label">📊 Scroll:</span>
-      <span class="info-value" id="scrollValue">0px</span>
-    </div>
-    <div class="info-row">
-      <span class="info-label">🎯 Target:</span>
-      <span class="info-value" id="targetValue">0px</span>
-    </div>
-    <div class="info-row">
-      <span class="info-label">⚡ Velocity:</span>
-      <span class="info-value" id="velocityValue">0.00</span>
-    </div>
-    <div class="info-row">
-      <span class="info-label">📈 Progress:</span>
-      <span class="info-value" id="progressValue">0%</span>
-    </div>
-    <div class="info-row">
-      <span class="info-label">✅ Status:</span>
-      <span class="info-value" id="statusValue">Ready</span>
-    </div>
-  </div>
-
-  <!-- Main Content Wrapper -->
-  <div class="wrapper">
-    <div class="content" id="content">
-      <section id="section1">
+    <!-- 🔥 صفحة عادية - بدون أي تغييرات في الـ HTML -->
+    <div class="section hero">
         <div>
-          <div>🚀 HM_ZM Smooth</div>
-          <div class="subtitle">اسكرول بالعجلة! ⬇️</div>
+            <h1>🔥 HM_ZM Natural Smooth</h1>
+            <p>صفحة عادية - scrollbar طبيعي - بس الحركة smooth!</p>
         </div>
-      </section>
-
-      <section id="section2">
-        <div>
-          <div>🎨 Section 2</div>
-          <div class="subtitle">امسك السكرول بار وحركه! 👆</div>
-        </div>
-      </section>
-
-      <section id="section3">
-        <div>
-          <div>💎 Section 3</div>
-          <div class="subtitle">تمام التمام! 🎯</div>
-        </div>
-      </section>
-
-      <section id="section4">
-        <div>
-          <div>⚡ Section 4</div>
-          <div class="subtitle">smooth زي الحرير 🔥</div>
-        </div>
-      </section>
-
-      <section id="section5">
-        <div>
-          <div>✅ Section 5</div>
-          <div class="subtitle">Perfect!</div>
-        </div>
-      </section>
-
-      <section id="section6">
-        <div>
-          <div>🎯 Section 6</div>
-          <div class="subtitle">وصلت للنهاية! 🏁</div>
-        </div>
-      </section>
     </div>
-  </div>
-<script src="script.js"></script>
-  <script>
 
-    // Initialize HM_ZM
-    const hmzm = new HM_ZM({
-      lerp: 0.1,
-      smooth: true,
-      smoothWheel: true
-    });
+    <div class="section cards-section">
+        <div class="card">
+            <h2>✨ Natural Scroll</h2>
+            <p>الـ scrollbar يظهر طبيعي والحركة smooth خالص!</p>
+        </div>
+    </div>
 
-    // UI Updates
-    function updateUI() {
-      document.getElementById('scrollValue').textContent = Math.round(hmzm.scroll) + 'px';
-      document.getElementById('targetValue').textContent = Math.round(hmzm.targetScroll) + 'px';
-      document.getElementById('velocityValue').textContent = hmzm.velocity.toFixed(2);
-      document.getElementById('progressValue').textContent = Math.round(hmzm.progress * 100) + '%';
-      
-      const progress = hmzm.progress * 100;
-      document.getElementById('progressBar').style.width = progress + '%';
+    <div class="section cards-section">
+        <div class="card blue">
+            <h2>🎯 حركة طبيعية</h2>
+            <p>حركة الماوس عادية والـ scrollbar ظاهر زي أي صفحة</p>
+        </div>
+    </div>
 
-      if (Math.abs(hmzm.velocity) > 0.1) {
-        document.getElementById('statusValue').textContent = 'Scrolling 🔄';
-        hmzm.html.classList.add('hm_zm-scrolling');
-      } else {
-        document.getElementById('statusValue').textContent = 'Idle 😴';
-        hmzm.html.classList.remove('hm_zm-scrolling');
-      }
+    <div class="pin-section" id="pin1">
+        <div class="pin-wrap">
+            <div class="floating-elements">
+                <div class="floating-box" style="left: 10%; top: 20%;"></div>
+                <div class="floating-box" style="right: 10%; top: 30%;"></div>
+                <div class="shape circle" style="left: 5%; top: 50%;"></div>
+                <div class="shape square" style="right: 5%; top: 60%;"></div>
+            </div>
+            <div class="pin-card" id="card1">
+                <h2>🎭 GSAP Ready</h2>
+                <p style="font-size: 1.3rem; line-height: 2;">
+                    يعمل مع ScrollTrigger بشكل مثالي 🚀
+                </p>
+            </div>
+        </div>
+    </div>
 
-      requestAnimationFrame(updateUI);
-    }
+    <div class="gallery">
+        <div class="gallery-item">🎨</div>
+        <div class="gallery-item">🚀</div>
+        <div class="gallery-item">⭐</div>
+        <div class="gallery-item">🎭</div>
+        <div class="gallery-item">🎪</div>
+        <div class="gallery-item">🎯</div>
+    </div>
 
-    updateUI();
+    <div class="section cards-section">
+        <div class="card orange">
+            <h2>🔌 Clean Experience</h2>
+            <p>تجربة مستخدم طبيعية مع smooth scroll</p>
+        </div>
+    </div>
 
-    // Button Controls
-    document.getElementById('toggleSmooth').addEventListener('click', function() {
-      hmzm.options.smooth = !hmzm.options.smooth;
-      
-      if (hmzm.options.smooth) {
-        hmzm.html.classList.add('hm_zm-smooth');
-        this.textContent = 'Smooth: ON';
-        this.classList.add('active');
-      } else {
-        hmzm.html.classList.remove('hm_zm-smooth');
-        this.textContent = 'Smooth: OFF';
-        this.classList.remove('active');
-      }
-    });
+    <div class="section final">
+        <div>
+            <h1>💎 Smooth & Natural</h1>
+            <p style="font-size: 1.8rem; margin-top: 30px;">زي Lenis بالضبط!</p>
+        </div>
+    </div>
 
-    document.getElementById('jumpToSection3').addEventListener('click', () => {
-      hmzm.scrollTo('#section3');
-    });
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="scroll.js"></script>
+    <script>
+        // 🔥 HM_ZM - Natural Smooth Scroll (مثل Lenis تماماً)
+     // التهيئة الأساسية
+const scroll = new HM_ZM({
+    lerp: 0.1,
+    wheelMultiplier: 1.2,
+    middleMouseMultiplier: 2.5,
+    showScrollbar: true,
+    smooth: true
+});
 
-    document.getElementById('jumpToSection5').addEventListener('click', () => {
-      hmzm.scrollTo('#section5');
-    });
+// مع GSAP
+gsap.registerPlugin(ScrollTrigger);
 
-    document.getElementById('scrollToTop').addEventListener('click', () => {
-      hmzm.scrollTo(0);
-    });
+// تأكد من تحديث ScrollTrigger مع الـ RAF
+ScrollTrigger.config({
+    limitCallbacks: true,
+    ignoreMobileResize: true
+});
 
-    document.getElementById('scrollToBottom').addEventListener('click', () => {
-      hmzm.scrollTo(hmzm.limit);
-    });
+// تحديث يدوي إذا احتجت
+ScrollTrigger.addEventListener('refresh', () => {
+    scroll.update();
+});
 
-    // Keyboard Support
-    document.addEventListener('keydown', (e) => {
-      switch(e.key) {
-        case 'ArrowDown':
-        case 'PageDown':
-          e.preventDefault();
-          hmzm.targetScroll += window.innerHeight * 0.8;
-          hmzm.targetScroll = Math.min(hmzm.targetScroll, hmzm.limit);
-          hmzm.showScrollbar();
-          break;
-        case 'ArrowUp':
-        case 'PageUp':
-          e.preventDefault();
-          hmzm.targetScroll -= window.innerHeight * 0.8;
-          hmzm.targetScroll = Math.max(hmzm.targetScroll, 0);
-          hmzm.showScrollbar();
-          break;
-        case 'Home':
-          e.preventDefault();
-          hmzm.scrollTo(0);
-          break;
-        case 'End':
-          e.preventDefault();
-          hmzm.scrollTo(hmzm.limit);
-          break;
-      }
-    });
-
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('✅ HM_ZM Ready!');
-    console.log('📦 Instance:', hmzm);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  </script>
-
+        // 🔥 التشغيل التلقائي
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 بدء HM_ZM Natural...');
+            
+            // إنشاء الـ smooth scroll الطبيعي
+            const smoothScroll = new HM_ZM({
+                lerp: 0.08,
+                wheelMultiplier: 1.2,
+                smoothWheel: true
+            });
+            
+            // تهيئة GSAP
+            setTimeout(() => {
+                initGSAP(smoothScroll);
+            }, 100);
+            
+            // 🔥 إضافة عناصر تحكم للسرعة والسلاسة
+            const controls = document.createElement('div');
+            controls.style.position = 'fixed';
+            controls.style.bottom = '20px';
+            controls.style.left = '20px';
+            controls.style.background = 'rgba(0,0,0,0.9)';
+            controls.style.padding = '15px';
+            controls.style.borderRadius = '10px';
+            controls.style.zIndex = '1000';
+            controls.style.color = 'white';
+            controls.style.fontFamily = 'monospace';
+            controls.style.fontSize = '12px';
+            
+            controls.innerHTML = `
+                <div style="margin-bottom: 10px;">
+                    <div>Smoothness: <span id="lerpValue">0.08</span></div>
+                    <input type="range" id="lerpControl" min="0.01" max="0.3" step="0.01" value="0.08" style="width: 150px;">
+                </div>
+                <div>
+                    <div>Speed: <span id="speedValue">1.2</span></div>
+                    <input type="range" id="speedControl" min="0.5" max="3" step="0.1" value="1.2" style="width: 150px;">
+                </div>
+            `;
+            
+            document.body.appendChild(controls);
+            
+            // تحديث الإعدادات من الـ controls
+            document.getElementById('lerpControl').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                smoothScroll.options.lerp = value;
+                document.getElementById('lerpValue').textContent = value.toFixed(2);
+            });
+            
+            document.getElementById('speedControl').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                smoothScroll.options.wheelMultiplier = value;
+                document.getElementById('speedValue').textContent = value.toFixed(1);
+            });
+        });
+        
+        function initGSAP(smoothScroll) {
+            if (!window.gsap) {
+                console.log('⚠️ GSAP غير موجود');
+                return;
+            }
+            
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // ربط GSAP مع الـ smooth scroll
+            ScrollTrigger.defaults({
+                scroller: window
+            });
+            
+            // Animations
+            gsap.to("#card1", {
+                scrollTrigger: {
+                    trigger: "#pin1",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1,
+                },
+                rotateY: 360,
+                scale: 1.1,
+            });
+            
+            gsap.utils.toArray('#pin1 .floating-box').forEach((box, i) => {
+                gsap.to(box, {
+                    scrollTrigger: {
+                        trigger: "#pin1",
+                        start: "top top",
+                        end: "bottom bottom",
+                        scrub: 1,
+                    },
+                    y: i % 2 === 0 ? -400 : 400,
+                    x: i % 2 === 0 ? 300 : -300,
+                    rotation: 720,
+                    scale: 0.3,
+                });
+            });
+            
+            gsap.utils.toArray('#pin1 .shape').forEach((shape, i) => {
+                gsap.to(shape, {
+                    scrollTrigger: {
+                        trigger: "#pin1",
+                        start: "top top",
+                        end: "bottom bottom",
+                        scrub: 1,
+                    },
+                    x: i % 2 === 0 ? 800 : -800,
+                    rotation: 1080,
+                    scale: 2.5,
+                });
+            });
+            
+            gsap.from(".gallery-item", {
+                scrollTrigger: {
+                    trigger: ".gallery",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1,
+                },
+                y: 100,
+                opacity: 0,
+                stagger: 0.1,
+                rotation: 180,
+            });
+            
+            gsap.to(".hero", {
+                scrollTrigger: {
+                    trigger: ".hero",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true,
+                },
+                opacity: 0.3,
+                scale: 0.9,
+            });
+            
+            ScrollTrigger.refresh();
+            console.log('✅ GSAP شغال مع HM_ZM Natural');
+        }
+    </script>
 </body>
 </html>
